@@ -11,18 +11,30 @@ rootdir: /workspace/vllm
 configfile: pyproject.toml
 plugins: anyio-4.16.0, asyncio-1.5.0, forked-1.7.5, shard-0.1.2, hypothesis-6.177.3, rerunfailures-16.7, mock-3.17.0, timeout-2.4.0, platformdirs-4.16.0, huggingface_hub-2.8.0, cov-7.1.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collecting ... collected 10 items
-Running 10 items in this shard: tests/v1/attention/test_vit_attn_wrappers.py::test_aiter_flash_attn_omits_out_and_returns_contiguous_output, tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_output_layout_without_cu_seqlens, tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype1]
+collecting ... collected 22 items
+Running 22 items in this shard: tests/v1/attention/test_vit_attn_wrappers.py::test_aiter_flash_attn_omits_out_and_returns_contiguous_output, tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_output_layout_without_cu_seqlens, tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype0-1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype0-2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype1-1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype1-2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype0-1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype0-2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype1-1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype1-2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype0-1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype0-2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype1-1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype1-2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype0-1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype0-2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype1-1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype1-2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_rejects_invalid_cu_seqlens[8-8-cu_seqlens0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_rejects_invalid_cu_seqlens[8-8-cu_seqlens1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_rejects_invalid_cu_seqlens[4-4-cu_seqlens2], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_rejects_invalid_cu_seqlens[8-4-cu_seqlens3]
 
-tests/v1/attention/test_vit_attn_wrappers.py::test_aiter_flash_attn_omits_out_and_returns_contiguous_output PASSED [ 10%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_output_layout_without_cu_seqlens PASSED [ 20%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype0] PASSED [ 30%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype1] PASSED [ 40%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype0] PASSED [ 50%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype1] PASSED [ 60%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype0] PASSED [ 70%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype1] PASSED [ 80%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype0] PASSED [ 90%]
-tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype1] PASSED [100%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_aiter_flash_attn_omits_out_and_returns_contiguous_output PASSED [  4%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_output_layout_without_cu_seqlens PASSED [  9%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype0-1] PASSED [ 13%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype0-2] PASSED [ 18%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype1-1] PASSED [ 22%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype1-2] PASSED [ 27%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype0-1] PASSED [ 31%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype0-2] PASSED [ 36%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype1-1] PASSED [ 40%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype1-2] PASSED [ 45%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype0-1] PASSED [ 50%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype0-2] PASSED [ 54%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype1-1] PASSED [ 59%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype1-2] PASSED [ 63%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype0-1] PASSED [ 68%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype0-2] PASSED [ 72%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype1-1] PASSED [ 77%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype1-2] PASSED [ 81%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_rejects_invalid_cu_seqlens[8-8-cu_seqlens0] PASSED [ 86%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_rejects_invalid_cu_seqlens[8-8-cu_seqlens1] PASSED [ 90%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_rejects_invalid_cu_seqlens[4-4-cu_seqlens2] PASSED [ 95%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_rejects_invalid_cu_seqlens[8-4-cu_seqlens3] PASSED [100%]
 
-============================== 10 passed in 2.58s ==============================
+============================== 22 passed in 3.76s ==============================

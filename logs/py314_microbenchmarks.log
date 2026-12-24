@@ -1,23 +1,41 @@
-Python 3.14.4
 FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
-Case                       | Interp B/A (ms)  | Fwd B/A (ms)      |           Fwd Δ | InterpMem B/A  | FwdPeakMem B/A
-------------------------------------------------------------------------------------------------------------------------
-1 img 256x256 [1,16,16]    |  0.340 /  0.334  |   7.72 /   6.74   |  +0.98ms (+12.73%) |   6.0 /   6.0  |  12.6 /  12.6
-1 img 512x512 [1,32,32]    |  0.367 /  0.370  |  12.85 /  12.73   |  +0.12ms (+0.95%) |  24.1 /  24.1  |  48.2 /  48.2
-1 img 1024x1024 [1,64,64]  |  1.438 /  1.428  |  63.70 /  63.58   |  +0.12ms (+0.19%) |  96.5 /  96.5  | 193.0 / 193.0
-4 imgs 512x512 4x[1,32,32] |  1.319 /  1.266  |  51.27 /  50.59   |  +0.68ms (+1.33%) |  30.1 /  30.1  |  54.2 /  54.2
-vid 8f [4,24,24]           |  0.409 /  0.330  |  26.67 /  26.60   |  +0.07ms (+0.27%) |  54.3 /  13.8  | 108.8 / 108.8
-vid 32f [16,24,24]         |  1.816 /  1.316  | 124.46 / 123.82   |  +0.64ms (+0.52%) | 217.1 /  19.8  | 434.2 / 434.2
-vid 64f [32,24,24]         |  1.863 /  0.436  | 252.63 / 251.20   |  +1.43ms (+0.57%) | 434.3 /  37.8  | 868.5 / 868.5
-vid 32f [16,32,32]         |  1.576 /  0.340  | 221.50 / 220.51   |  +0.99ms (+0.45%) | 386.0 /  34.0  | 772.0 / 772.0
+Could not retrieve safetensors metadata for tencent/OmniEVIE-4B (Hub fetch failed and no local cache snapshot is available): The cached snapshot for 'tencent/OmniEVIE-4B' (revision 'main', commit 5a23e3fef7af4c5938bb181eb5c6fbc7bf17e7b2) is incomplete: 2 file(s) are missing (1_Dense/model.safetensors, query_gate.safetensors). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot..
+Pooling models do not support full cudagraphs. Overriding cudagraph_mode to PIECEWISE.
+[rank0]:[W1224 19:49:34.338456914 ProcessGroupGloo.cpp:527] Warning: Unable to resolve hostname to a (local) address. Using the loopback address as fallback. Manually set the network interface to bind to with GLOO_SOCKET_IFNAME. (function operator())
+Commit: 860c1b214f | Python: 3.14.4 | Torch: 2.14.0+cu132 | GPU: NVIDIA GeForce RTX 5070 Ti | iters=21 (warmup=6)
+Case                        | main (ms) | Commit1 (ms) | Full PR (ms) | Full vs main | Interp MiB B/A | FwdPeak MiB B/A |  MaxDiff
+----------------------------------------------------------------------------------------------------------------------------------
+1 img 256x256 [1,16,16]     |      7.78 |         6.79 |         6.82 |      +12.33% |    6.0 /   6.0 |   12.6 /   12.6 | 0.00e+00
+1 img 512x512 [1,32,32]     |     33.71 |        30.77 |        31.54 |       +6.43% |   24.1 /  24.1 |   48.2 /   48.2 | 0.00e+00
+1 img 1024x1024 [1,64,64]   |     63.84 |        63.60 |        63.61 |       +0.36% |   96.5 /  96.5 |  193.0 /  193.0 | 0.00e+00
+4 imgs 512x512 4x[1,32,32]  |     51.04 |        50.69 |        50.62 |       +0.84% |   30.1 /  30.1 |   54.2 /   54.2 | 0.00e+00
+vid T=4  (8f)  [4,24,24]    |     26.93 |        29.14 |        25.10 |       +6.78% |   54.3 /  13.6 |  108.6 /  108.6 | 0.00e+00
+vid T=16 (32f) [16,24,24]   |    124.42 |       123.80 |       116.15 |       +6.65% |  217.1 /  19.8 |  434.2 /  434.2 | 0.00e+00
+vid T=32 (64f) [32,24,24]   |    253.02 |       251.69 |       235.42 |       +6.96% |  434.3 /  37.8 |  868.5 /  868.5 | 0.00e+00
+vid T=16 (32f) [16,32,32]   |    221.96 |       220.75 |       215.40 |       +2.95% |  386.0 /  34.0 |  772.0 /  772.0 | 0.00e+00
+
 FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
-dtype=torch.bfloat16
+Could not retrieve safetensors metadata for tencent/OmniEVIE-4B (Hub fetch failed and no local cache snapshot is available): The cached snapshot for 'tencent/OmniEVIE-4B' (revision 'main', commit 5a23e3fef7af4c5938bb181eb5c6fbc7bf17e7b2) is incomplete: 2 file(s) are missing (1_Dense/model.safetensors, query_gate.safetensors). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot..
+Pooling models do not support full cudagraphs. Overriding cudagraph_mode to PIECEWISE.
+[rank0]:[W1224 19:50:47.461700112 ProcessGroupGloo.cpp:527] Warning: Unable to resolve hostname to a (local) address. Using the loopback address as fallback. Manually set the network interface to bind to with GLOO_SOCKET_IFNAME. (function operator())
+Commit: 860c1b214f | Python: 3.14.4 | dtype=torch.bfloat16 | iters=15 (warmup=4)
 grid           |  loop ms | batched ms | speedup | exact
-[4, 24, 24]    |    26.66 |      24.95 |   1.07x | True (max 0.00e+00)
-[16, 24, 24]   |   123.75 |     116.30 |   1.06x | True (max 0.00e+00)
-[32, 24, 24]   |   251.43 |     235.26 |   1.07x | True (max 0.00e+00)
-[16, 32, 32]   |   220.68 |     215.21 |   1.03x | True (max 0.00e+00)
-[8, 16, 16]    |    23.18 |      21.77 |   1.07x | True (max 0.00e+00)
-[32, 16, 16]   |   105.28 |      98.29 |   1.07x | True (max 0.00e+00)
-[1, 32, 32]    |    12.74 |      12.71 |   1.00x | True (max 0.00e+00)
-mixed          |    47.45 |      45.72 |   1.04x | True (max 0.00e+00)
+[4, 24, 24]    |    26.67 |      24.95 |   1.07x | True (max 0.00e+00)
+[16, 24, 24]   |   124.40 |     116.71 |   1.07x | True (max 0.00e+00)
+[32, 24, 24]   |   252.26 |     235.79 |   1.07x | True (max 0.00e+00)
+[16, 32, 32]   |   220.83 |     215.33 |   1.03x | True (max 0.00e+00)
+[8, 16, 16]    |    27.72 |      21.97 |   1.26x | True (max 0.00e+00)
+[32, 16, 16]   |   104.99 |      97.98 |   1.07x | True (max 0.00e+00)
+[1, 32, 32]    |    12.75 |      12.74 |   1.00x | True (max 0.00e+00)
+mixed          |    47.64 |      45.90 |   1.04x | True (max 0.00e+00)
+
+Commit: 860c1b214f | Python: 3.14.4 | dtype=torch.float32 | iters=15 (warmup=4)
+grid           |  loop ms | batched ms | speedup | exact
+[4, 24, 24]    |    87.18 |      82.00 |   1.06x | True (max 0.00e+00)
+[16, 24, 24]   |   332.34 |     308.57 |   1.08x | True (max 0.00e+00)
+[32, 24, 24]   |   656.38 |     609.74 |   1.08x | True (max 0.00e+00)
+[16, 32, 32]   |   611.59 |     590.97 |   1.03x | True (max 0.00e+00)
+[8, 16, 16]    |    66.21 |      63.27 |   1.05x | True (max 0.00e+00)
+[32, 16, 16]   |   269.70 |     255.77 |   1.05x | True (max 0.00e+00)
+[1, 32, 32]    |    39.34 |      39.38 |   1.00x | True (max 0.00e+00)
+mixed          |   135.44 |     130.61 |   1.04x | True (max 0.00e+00)

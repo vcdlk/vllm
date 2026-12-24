@@ -1,22 +1,55 @@
-"""Clean interleaved A/B benchmark of OmniEVIEVisionEncoder commit 49a48b4a8d."""
+"""Reproducible A/B microbenchmark for Commit 1 (OmniEVIEVisionEncoder metadata)
+and Full PR (Commit 1 + Commit 2 batched SDPA) vs main (f093833fa6).
+
+Explicitly pins main's per-segment SDPA loop for baseline/Commit-1 measurements
+so running this script on the PR branch (860c1b214f) reproduces all comparisons.
+"""
 
 import gc
+from itertools import accumulate
 import os
+import subprocess
+import sys
 import tempfile
 import time
-from itertools import accumulate
 
 import torch
 from transformers.models.qwen3_5.configuration_qwen3_5 import Qwen3_5VisionConfig
 
 from vllm.config import ModelConfig, VllmConfig, set_current_vllm_config
 from vllm.distributed import init_distributed_environment, initialize_model_parallel
+import vllm.model_executor.layers.attention.mm_encoder_attention as mea
 from vllm.model_executor.models.omnievie import OmniEVIEVisionEncoder
+from vllm.platforms import current_platform
+from vllm.utils.gpu_sync_debug import gpu_sync_allowed
 from vllm.utils.torch_utils import set_default_torch_dtype
+from vllm.v1.attention.ops.vit_attn_wrappers import (
+    apply_sdpa,
+    vit_torch_sdpa_wrapper as pr_sdpa_wrapper,
+)
 
 
-class OmniEVIEVisionEncoderBefore(OmniEVIEVisionEncoder):
-    """Exact pre-49a48b4a8d implementation."""
+def main_loop_sdpa_wrapper(q, k, v, scale=None, cu_seqlens=None, enable_gqa=False):
+    """Exact main (f093833fa6) vit_torch_sdpa_wrapper implementation."""
+    if current_platform.is_rocm():
+        q, k, v = q.contiguous(), k.contiguous(), v.contiguous()
+    if cu_seqlens is None:
+        return apply_sdpa(q, k, v, scale=scale, enable_gqa=enable_gqa).contiguous()
+    with gpu_sync_allowed():
+        lens = (cu_seqlens[1:] - cu_seqlens[:-1]).tolist()
+    outputs = [
+        apply_sdpa(q_i, k_i, v_i, scale=scale, enable_gqa=enable_gqa)
+        for q_i, k_i, v_i in zip(
+            torch.split(q, lens, dim=1),
+            torch.split(k, lens, dim=1),
+            torch.split(v, lens, dim=1),
+        )
+    ]
+    return torch.cat(outputs, dim=1)
+
+
+class OmniEVIEVisionEncoderMain(OmniEVIEVisionEncoder):
+    """Exact main (f093833fa6) OmniEVIEVisionEncoder metadata methods."""
 
     def _position_ids(self, t: int, h: int, w: int) -> torch.Tensor:
         merge = self.spatial_merge_size
@@ -83,50 +116,30 @@ class OmniEVIEVisionEncoderBefore(OmniEVIEVisionEncoder):
         }
 
 
-def bench_ab(fn_b, fn_a, warmup=10, iters=30):
-    """Interleaved A/B timing (wall clock with cuda sync) to cancel drift."""
+def bench_three(fn_main, fn_c1, fn_pr, warmup=6, iters=21):
+    """Interleaved 3-way timing returning median wall-clock ms for each."""
+    fns = [fn_main, fn_c1, fn_pr]
     for _ in range(warmup):
-        fn_b()
-        fn_a()
+        for fn in fns:
+            fn()
     torch.cuda.synchronize()
-    times_b, times_a = [], []
+    times = [[], [], []]
     gc.disable()
     try:
         for i in range(iters):
-            if i % 2 == 0:
+            for k in range(3):
+                idx = (i + k) % 3
                 torch.cuda.synchronize()
                 t0 = time.perf_counter()
-                fn_b()
+                fns[idx]()
                 torch.cuda.synchronize()
-                t1 = time.perf_counter()
-                times_b.append((t1 - t0) * 1000)
-
-                t0 = time.perf_counter()
-                fn_a()
-                torch.cuda.synchronize()
-                t1 = time.perf_counter()
-                times_a.append((t1 - t0) * 1000)
-            else:
-                torch.cuda.synchronize()
-                t0 = time.perf_counter()
-                fn_a()
-                torch.cuda.synchronize()
-                t1 = time.perf_counter()
-                times_a.append((t1 - t0) * 1000)
-
-                t0 = time.perf_counter()
-                fn_b()
-                torch.cuda.synchronize()
-                t1 = time.perf_counter()
-                times_b.append((t1 - t0) * 1000)
+                times[idx].append((time.perf_counter() - t0) * 1000.0)
     finally:
         gc.enable()
-    times_b.sort()
-    times_a.sort()
-    return times_b[len(times_b) // 2], times_a[len(times_a) // 2]
+    return [sorted(t)[iters // 2] for t in times]
 
 
-def peak_mem_mb(fn):
+def peak_mem_mib(fn):
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
     base = torch.cuda.memory_allocated()
@@ -137,6 +150,11 @@ def peak_mem_mb(fn):
 
 @torch.inference_mode()
 def main():
+    commit = (
+        subprocess.check_output(["git", "rev-parse", "--short", "HEAD"])
+        .decode()
+        .strip()
+    )
     dtype = torch.bfloat16
     device = "cuda"
     config = Qwen3_5VisionConfig(
@@ -162,21 +180,15 @@ def main():
         set_current_vllm_config(VllmConfig(model_config=model_config)),
         set_default_torch_dtype(dtype),
     ):
-        init_distributed_environment(
-            world_size=1,
-            rank=0,
-            distributed_init_method=f"file://{temp_file}",
-            local_rank=0,
-        )
-        initialize_model_parallel(tensor_model_parallel_size=1)
-        enc_after = OmniEVIEVisionEncoder(config).eval().to(device)
-        enc_before = OmniEVIEVisionEncoderBefore(config).eval().to(device)
+        init_distributed_environment(1, 0, f"file://{temp_file}", 0)
+        initialize_model_parallel(1)
+        enc_pr = OmniEVIEVisionEncoder(config).eval().to(device)
+        enc_main = OmniEVIEVisionEncoderMain(config).eval().to(device)
     torch.manual_seed(0)
-    for p in enc_after.parameters():
+    for p in enc_pr.parameters():
         torch.nn.init.normal_(p, mean=0.0, std=0.02)
-    enc_before.load_state_dict(enc_after.state_dict())
+    enc_main.load_state_dict(enc_pr.state_dict())
 
-    # Global GPU clock warmup
     dummy = torch.randn(4096, 4096, device=device, dtype=dtype)
     for _ in range(30):
         dummy = dummy @ dummy.T
@@ -188,17 +200,22 @@ def main():
         ("1 img 512x512 [1,32,32]", [[1, 32, 32]]),
         ("1 img 1024x1024 [1,64,64]", [[1, 64, 64]]),
         ("4 imgs 512x512 4x[1,32,32]", [[1, 32, 32]] * 4),
-        ("vid 8f [4,24,24]", [[4, 24, 24]]),
-        ("vid 32f [16,24,24]", [[16, 24, 24]]),
-        ("vid 64f [32,24,24]", [[32, 24, 24]]),
-        ("vid 32f [16,32,32]", [[16, 32, 32]]),
+        ("vid T=4  (8f)  [4,24,24]", [[4, 24, 24]]),
+        ("vid T=16 (32f) [16,24,24]", [[16, 24, 24]]),
+        ("vid T=32 (64f) [32,24,24]", [[32, 24, 24]]),
+        ("vid T=16 (32f) [16,32,32]", [[16, 32, 32]]),
     ]
 
     print(
-        f"{'Case':<26} | {'Interp B/A (ms)':<16} | {'Fwd B/A (ms)':<17} | "
-        f"{'Fwd Δ':>15} | {'InterpMem B/A':<14} | {'FwdPeakMem B/A':<14}"
+        f"Commit: {commit} | Python: {sys.version.split()[0]} | "
+        f"Torch: {torch.__version__} | GPU: {torch.cuda.get_device_name(0)} | "
+        f"iters=21 (warmup=6)"
     )
-    print("-" * 120)
+    print(
+        f"{'Case':<27} | {'main (ms)':>9} | {'Commit1 (ms)':>12} | {'Full PR (ms)':>12} | "
+        f"{'Full vs main':>12} | {'Interp MiB B/A':>14} | {'FwdPeak MiB B/A':>15} | {'MaxDiff':>8}"
+    )
+    print("-" * 130)
 
     patch_dim = 3 * 2 * 16 * 16
     for name, grid in cases:
@@ -206,32 +223,35 @@ def main():
         x = torch.randn(total_tokens, patch_dim, device=device, dtype=dtype)
         grid_t = torch.tensor(grid, dtype=torch.int64, device="cpu")
 
-        interp_b, interp_a = bench_ab(
-            lambda: enc_before.fast_pos_embed_interpolate(grid),
-            lambda: enc_after.fast_pos_embed_interpolate(grid),
-            warmup=8,
-            iters=30,
-        )
-        fwd_b, fwd_a = bench_ab(
-            lambda: enc_before(x, grid_t),
-            lambda: enc_after(x, grid_t),
-            warmup=6,
-            iters=20,
+        def run_main():
+            mea.vit_torch_sdpa_wrapper = main_loop_sdpa_wrapper
+            return enc_main(x, grid_t)
+
+        def run_c1():
+            mea.vit_torch_sdpa_wrapper = main_loop_sdpa_wrapper
+            return enc_pr(x, grid_t)
+
+        def run_pr():
+            mea.vit_torch_sdpa_wrapper = pr_sdpa_wrapper
+            return enc_pr(x, grid_t)
+
+        out_m, out_c1, out_pr = run_main(), run_c1(), run_pr()
+        max_diff = max(
+            (out_c1.float() - out_m.float()).abs().max().item(),
+            (out_pr.float() - out_m.float()).abs().max().item(),
         )
 
-        imem_b = peak_mem_mb(lambda: enc_before.fast_pos_embed_interpolate(grid))
-        imem_a = peak_mem_mb(lambda: enc_after.fast_pos_embed_interpolate(grid))
-        fmem_b = peak_mem_mb(lambda: enc_before(x, grid_t))
-        fmem_a = peak_mem_mb(lambda: enc_after(x, grid_t))
+        t_main, t_c1, t_pr = bench_three(run_main, run_c1, run_pr, warmup=6, iters=21)
+        imem_b = peak_mem_mib(lambda: enc_main.fast_pos_embed_interpolate(grid))
+        imem_a = peak_mem_mib(lambda: enc_pr.fast_pos_embed_interpolate(grid))
+        fmem_b = peak_mem_mib(run_main)
+        fmem_a = peak_mem_mib(run_pr)
 
-        diff_ms = fwd_b - fwd_a
-        pct = diff_ms / fwd_b * 100.0
+        pct = (t_main - t_pr) / t_main * 100.0
         print(
-            f"{name:<26} | {interp_b:6.3f} / {interp_a:6.3f}  | "
-            f"{fwd_b:6.2f} / {fwd_a:6.2f}   | "
-            f"{diff_ms:+6.2f}ms ({pct:+5.2f}%) | "
-            f"{imem_b:5.1f} / {imem_a:5.1f}  | "
-            f"{fmem_b:5.1f} / {fmem_a:5.1f}"
+            f"{name:<27} | {t_main:9.2f} | {t_c1:12.2f} | {t_pr:12.2f} | "
+            f"{pct:+11.2f}% | {imem_b:6.1f} / {imem_a:5.1f} | "
+            f"{fmem_b:6.1f} / {fmem_a:6.1f} | {max_diff:8.2e}"
         )
 
 
