@@ -1,0 +1,23 @@
+Python 3.14.4
+FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+Case                       | Interp B/A (ms)  | Fwd B/A (ms)      |           Fwd Δ | InterpMem B/A  | FwdPeakMem B/A
+------------------------------------------------------------------------------------------------------------------------
+1 img 256x256 [1,16,16]    |  0.340 /  0.334  |   7.72 /   6.74   |  +0.98ms (+12.73%) |   6.0 /   6.0  |  12.6 /  12.6
+1 img 512x512 [1,32,32]    |  0.367 /  0.370  |  12.85 /  12.73   |  +0.12ms (+0.95%) |  24.1 /  24.1  |  48.2 /  48.2
+1 img 1024x1024 [1,64,64]  |  1.438 /  1.428  |  63.70 /  63.58   |  +0.12ms (+0.19%) |  96.5 /  96.5  | 193.0 / 193.0
+4 imgs 512x512 4x[1,32,32] |  1.319 /  1.266  |  51.27 /  50.59   |  +0.68ms (+1.33%) |  30.1 /  30.1  |  54.2 /  54.2
+vid 8f [4,24,24]           |  0.409 /  0.330  |  26.67 /  26.60   |  +0.07ms (+0.27%) |  54.3 /  13.8  | 108.8 / 108.8
+vid 32f [16,24,24]         |  1.816 /  1.316  | 124.46 / 123.82   |  +0.64ms (+0.52%) | 217.1 /  19.8  | 434.2 / 434.2
+vid 64f [32,24,24]         |  1.863 /  0.436  | 252.63 / 251.20   |  +1.43ms (+0.57%) | 434.3 /  37.8  | 868.5 / 868.5
+vid 32f [16,32,32]         |  1.576 /  0.340  | 221.50 / 220.51   |  +0.99ms (+0.45%) | 386.0 /  34.0  | 772.0 / 772.0
+FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+dtype=torch.bfloat16
+grid           |  loop ms | batched ms | speedup | exact
+[4, 24, 24]    |    26.66 |      24.95 |   1.07x | True (max 0.00e+00)
+[16, 24, 24]   |   123.75 |     116.30 |   1.06x | True (max 0.00e+00)
+[32, 24, 24]   |   251.43 |     235.26 |   1.07x | True (max 0.00e+00)
+[16, 32, 32]   |   220.68 |     215.21 |   1.03x | True (max 0.00e+00)
+[8, 16, 16]    |    23.18 |      21.77 |   1.07x | True (max 0.00e+00)
+[32, 16, 16]   |   105.28 |      98.29 |   1.07x | True (max 0.00e+00)
+[1, 32, 32]    |    12.74 |      12.71 |   1.00x | True (max 0.00e+00)
+mixed          |    47.45 |      45.72 |   1.04x | True (max 0.00e+00)

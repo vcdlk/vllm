@@ -1,0 +1,28 @@
+/workspace/vllm/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /workspace/vllm/.venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+CPUs: cpu_count 8, usable 8, cgroup quota None, torch threads 4
+rootdir: /workspace/vllm
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0, forked-1.7.5, shard-0.1.2, hypothesis-6.177.3, rerunfailures-16.7, mock-3.17.0, timeout-2.4.0, platformdirs-4.16.0, huggingface_hub-2.8.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 10 items
+Running 10 items in this shard: tests/v1/attention/test_vit_attn_wrappers.py::test_aiter_flash_attn_omits_out_and_returns_contiguous_output, tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_output_layout_without_cu_seqlens, tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype1], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype0], tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype1]
+
+tests/v1/attention/test_vit_attn_wrappers.py::test_aiter_flash_attn_omits_out_and_returns_contiguous_output PASSED [ 10%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_output_layout_without_cu_seqlens PASSED [ 20%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype0] PASSED [ 30%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens0-dtype1] PASSED [ 40%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype0] PASSED [ 50%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens1-dtype1] PASSED [ 60%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype0] PASSED [ 70%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens2-dtype1] PASSED [ 80%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype0] PASSED [ 90%]
+tests/v1/attention/test_vit_attn_wrappers.py::test_sdpa_batches_equal_length_runs[lens3-dtype1] PASSED [100%]
+
+============================== 10 passed in 2.58s ==============================
